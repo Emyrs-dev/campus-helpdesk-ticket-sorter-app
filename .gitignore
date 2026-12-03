@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vercel
+.env*
+# Created when the desktop app is used
+data/new_tickets.csv
+data/resolved_tickets.csv

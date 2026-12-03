@@ -1,0 +1,34 @@
+ticket_id,date_submitted,student_id,location,complaint,true_category
+T001,2026-09-01,STU1001,Hostel A,The WiFi in Hostel A has not been working since yesterday!!,Network Issue
+T002,2026-09-01,STU1002,Hostel B,"  There is a SPARKING socket in Room 12, it is very dangerous  ",Electricity
+T003,2026-09-01,STU1003,Online,I cannot register my courses on the portal and the registration deadline is today,Course Registration
+T004,2026-09-02,STU1004,Hostel C,The tap in the bathroom is leaking and the toilet is blocked.,Hostel Maintenance
+T005,2026-09-02,STU1005,Hostel A,No power in the whole hostel since morning,Electricity
+T006,2026-09-02,STU1006,Online,Student portal shows ERROR 500 when I try to login,Student Portal
+T007,2026-09-03,STU1007,Library,internet in the library is very slow...,Network Issue
+T008,2026-09-03,STU1008,Hostel B,My room door lock is broken and I cannot lock my room,Hostel Maintenance
+T009,2026-09-03,STU1009,Online,I forgot my portal password and cannot reset it,Student Portal
+T010,2026-09-04,STU1010,Admin Block,"My course registration form was rejected, I need help to add a course",Course Registration
+T011,2026-09-04,STU1002,Hostel B,"there is a sparking socket in room 12,   it is very DANGEROUS",Electricity
+T012,2026-09-04,STU1012,Hostel C,    ,
+T013,2026-09-05,STU1013,,The ceiling fan in my room is not working,Electricity
+T014,2026-09-05,STU1014,Faculty of Science,Wi-Fi keeps disconnecting in Lecture Hall 2 during our online test,Network Issue
+T015,2026-09-05,STU1015,Online,"The portal page is not loading, I cannot print my exam card",Student Portal
+T016,2026-09-06,STU1016,Hostel A,Water is flooding the corridor from a burst pipe!,Hostel Maintenance
+T017,2026-09-06,STU1017,Hostel B,The light bulb in the reading room is not working,Electricity
+T018,2026-09-06,STU1018,Online,My name is misspelled on the course registration slip,Course Registration
+T019,2026-09-07,STU1019,Library,Request: please add more wifi access points in the library,Network Issue
+T020,2026-09-07,STU1020,Hostel C,Electric shock from the switch in room 5,Electricity
+T021,2026-09-07,STU1021,Online,Cannot see my results on the student portal,Student Portal
+T022,2026-09-08,STU1022,Hostel A,The window in room 8 is broken and rain enters the room,Hostel Maintenance
+T023,2026-09-08,STU1023,Cafeteria,The cafeteria food was cold today,Other
+T024,2026-09-08,STU1024,Online,Course registration page says my school fees are not paid but I have paid,Course Registration
+T025,2026-09-09,STU1025,Hostel B,"Frequent power outage in Hostel B, generator not switched on",Electricity
+T026,2026-09-09,STU1026,Faculty of Science,No internet connection in the computer lab,Network Issue
+T027,2026-09-09,STU1027,Hostel C,  MY BED IS BROKEN AND THE MATTRESS IS TORN  ,Hostel Maintenance
+T028,2026-09-10,STU1028,Online,Website keeps logging me out of my student account,Student Portal
+T029,2026-09-10,STU1029,Library,Library printer is out of paper,Other
+T030,2026-09-10,STU1030,Hostel A,"Smoke coming from the socket near my bed, please come urgently!",Electricity
+T031,2026-09-11,STU1031,Hostel B,I cannot login to the wifi with my student portal password,Network Issue
+T032,2026-09-11,STU1032,,The wify in my room is not wrking,Network Issue
+T033,2026-09-11,STU1033,Hostel C,,

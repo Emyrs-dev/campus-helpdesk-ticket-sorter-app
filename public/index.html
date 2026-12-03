@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Helpdesk Ticket Sorter</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎫</text></svg>">
+<style>
+  :root {
+    --navy: #1F3A5F; --bg: #F4F6FA; --card: #FFFFFF; --text: #1A1A1A; --muted: #5A6472;
+    --line: #DDE3EC;
+    --high-bg: #F6D5D8; --high-fg: #8B1A2B;
+    --med-bg: #FCEFC7;  --med-fg: #7A5600;
+    --low-bg: #D6EEDC;  --low-fg: #1E6B3A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px; }
+  header { background: var(--navy); color: #fff; padding: 16px 22px; border-radius: 10px; }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header p { margin: 4px 0 0; color: #C9D6EA; }
+  nav { display: flex; gap: 4px; margin: 16px 0; border-bottom: 1px solid var(--line);
+        overflow-x: auto; }
+  nav button { background: none; border: none; padding: 10px 16px; font: inherit;
+               cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent;
+               white-space: nowrap; }
+  nav button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--navy);
+                                     font-weight: 600; }
+  section[role="tabpanel"] { display: none; }
+  section[role="tabpanel"].active { display: block; }
+  .grid { display: grid; gap: 24px; grid-template-columns: 5fr 6fr; }
+  .grid2 { display: grid; gap: 24px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 820px) { .grid, .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 18px 20px; }
+  h2 { font-size: 1.2rem; margin: 0 0 4px; }
+  h3 { font-size: 1rem; margin: 18px 0 8px; }
+  .caption { color: var(--muted); font-size: .88rem; margin: 4px 0 12px; }
+  label { display: block; font-size: .88rem; margin: 12px 0 4px; color: var(--muted); }
+  input, select, textarea { width: 100%; font: inherit; padding: 8px 10px;
+         border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  textarea { min-height: 130px; resize: vertical; }
+  .buttons { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  button.btn { font: inherit; padding: 8px 16px; border-radius: 6px; cursor: pointer;
+               border: 1px solid var(--line); background: #fff; color: var(--text); }
+  button.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  button.btn:disabled { opacity: .5; cursor: not-allowed; }
+  .notice { padding: 10px 14px; border-radius: 6px; background: #E8EEF7; margin: 8px 0; }
+  .notice.warn { background: var(--med-bg); color: var(--med-fg); }
+  .badge { padding: 2px 10px; border-radius: 6px; font-weight: 600; display: inline-block; }
+  .High { background: var(--high-bg); color: var(--high-fg); }
+  .Medium { background: var(--med-bg); color: var(--med-fg); }
+  .Low { background: var(--low-bg); color: var(--low-fg); }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line);
+           vertical-align: top; }
+  th { background: #EEF2F8; position: sticky; top: 0; }
+  .facts td { border: none; padding: 4px 24px 4px 0; }
+  .facts td:first-child { color: var(--muted); }
+  .facts td:last-child { font-weight: 600; }
+  .scroll { max-height: 470px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .metrics { display: flex; gap: 12px; flex-wrap: wrap; }
+  .metric { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+            padding: 8px 16px; min-width: 100px; }
+  .metric .v { font-size: 1.6rem; font-weight: 600; }
+  .metric .k { font-size: .82rem; color: var(--muted); }
+  .row { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; margin-bottom: 14px; }
+  ol.why li { margin: 3px 0; }
+  blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--navy);
+               background: #F7F9FC; }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 24px; }
+  details summary { cursor: pointer; margin: 16px 0 8px; font-weight: 600; }
+  .checks { max-height: 160px; overflow: auto; border: 1px solid var(--line);
+            border-radius: 6px; padding: 6px 10px; background: #fff; }
+  .checks label { margin: 2px 0; color: var(--text); display: flex; gap: 6px; }
+  .checks input { width: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Campus Helpdesk Ticket Sorter</h1>
+    <p>Sorts student complaints by category and priority, so urgent problems are fixed first</p>
+  </header>
+
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="new">New Complaint</button>
+    <button role="tab" aria-selected="false" data-tab="queue">Ticket Queue</button>
+    <button role="tab" aria-selected="false" data-tab="perf">Model Performance</button>
+    <button role="tab" aria-selected="false" data-tab="about">How It Works</button>
+  </nav>
+
+  <!-- ------------------------------------------------ new complaint -->
+  <section role="tabpanel" id="tab-new" class="active">
+    <div class="grid">
+      <div class="card">
+        <h2>Submit a complaint</h2>
+        <p class="caption">Type the complaint as a student would. The system will choose the
+          category, the department and the priority.</p>
+        <label for="student">Student ID</label>
+        <input id="student" value="STU2001">
+        <label for="location">Location</label>
+        <input id="location" list="locations" value="Hostel A">
+        <datalist id="locations"></datalist>
+        <label for="complaint">Complaint</label>
+        <textarea id="complaint" maxlength="1000"></textarea>
+        <div class="buttons">
+          <button class="btn primary" id="sort-btn">Sort Ticket</button>
+          <button class="btn" id="example-btn">Try an Example</button>
+          <button class="btn" id="clear-btn">Clear</button>
+        </div>
+        <div id="form-msg"></div>
+      </div>
+      <div class="card">
+        <h2>Result</h2>
+        <div id="result"><div class="notice">Type a complaint and click <b>Sort Ticket</b>.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------ queue -->
+  <section role="tabpanel" id="tab-queue">
+    <div class="row">
+      <div style="min-width:240px">
+        <label for="dept">Show</label>
+        <select id="dept"><option>All departments</option></select>
+      </div>
+      <div class="metrics" id="metrics"></div>
+    </div>
+    <div class="scroll"><table id="queue-table"></table></div>
+    <p class="caption">High priority is red, Medium is yellow, Low is green. Position 1 is handled first.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Ticket details</h3>
+        <label for="pick">Pick a ticket to see why it was sorted this way</label>
+        <select id="pick"><option value="">Choose a ticket</option></select>
+        <div id="pick-detail"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Actions</h3>
+        <label>Mark as resolved (removes from the queue)</label>
+        <div class="checks" id="resolve-list"></div>
+        <div class="buttons">
+          <button class="btn primary" id="resolve-btn" disabled>Mark as Resolved</button>
+          <button class="btn" id="export-btn">Export queue to CSV</button>
+          <button class="btn" id="reset-btn"
+                  title="Removes the complaints you typed and the resolved marks. The 33 sample tickets stay.">
+            Reset Demo Data</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------ performance -->
+  <section role="tabpanel" id="tab-perf">
+    <div class="row">
+      <div class="metric"><div class="k">Accuracy</div><div class="v" id="accuracy">–</div></div>
+      <p id="accuracy-text" style="flex:1;min-width:260px;margin:0"></p>
+    </div>
+    <div class="grid2">
+      <div><h3>Confusion matrix <span class="caption">(rows = correct, columns = predicted)</span></h3>
+        <div class="scroll"><table id="confusion"></table></div></div>
+      <div><h3>Open tickets by category and priority</h3>
+        <div class="scroll"><table id="summary"></table></div></div>
+    </div>
+    <h3>Tickets the system got wrong</h3>
+    <div class="scroll"><table id="mistakes"></table></div>
+    <details>
+      <summary>Feature matrix X (keyword counts, one row per ticket)</summary>
+      <div class="scroll"><table id="features"></table></div>
+    </details>
+  </section>
+
+  <!-- ------------------------------------------------ about -->
+  <section role="tabpanel" id="tab-about" class="card">
+    <h2>How the Ticket Sorter works</h2>
+    <p>Every complaint goes through the same five steps. This is the basic machine learning
+      pipeline: preprocessing, feature extraction, classification and evaluation.</p>
+    <p><b>1. Cleaning (Pandas)</b><br>The text is changed to lowercase, punctuation and extra
+      spaces are removed, missing values are filled, and empty or duplicate tickets are removed.</p>
+    <p><b>2. Feature extraction (NumPy)</b><br>For each of the 5 categories, the system counts
+      how many of its keywords appear in the complaint. Each ticket becomes 5 numbers. All
+      tickets together form the feature matrix X.</p>
+    <p><b>3. Classification (NumPy)</b><br>The category with the highest keyword count wins
+      (<code>np.argmax</code>). If no keyword matches, the ticket is labelled Other. Each
+      category is sent to its department.</p>
+    <p><b>4. Priority (NumPy)</b><br>Score = base points for the category + 2 for each urgent
+      word (for example exam, sparking, flooding) − 1 for each minor word (for example slow,
+      request). 3 or more is High, 1–2 is Medium, 0 or less is Low.</p>
+    <p><b>5. Sorting (Pandas)</b><br>High priority first, then the oldest ticket first.</p>
+    <h3>Tools</h3>
+    <p>NumPy and Pandas do all the data work and the machine learning steps. The server is a
+      small Flask app running on Vercel. No other machine learning library is used.</p>
+    <h3>Limitations</h3>
+    <p>The rules are written by hand (a rule-based model, not a trained one). Spelling mistakes
+      such as "wify" are not recognised, and the system counts words without understanding
+      their meaning. Complaints you type are kept in your browser only.</p>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+const SHORT = {"Network Issue": "Network", "Hostel Maintenance": "Hostel",
+  "Electricity": "Electricity", "Course Registration": "Registration",
+  "Student Portal": "Portal", "Other": "Other"};
+const STORE = "ticket-sorter-state-v1";
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
+const state = {
+  new_tickets: Array.isArray(saved.new_tickets) ? saved.new_tickets : [],
+  resolved: Array.isArray(saved.resolved) ? saved.resolved : [],
+  last: saved.last || null,
+};
+let data = null, examples = [], exampleN = 0;
+
+const $ = id => document.getElementById(id);
+function save() { localStorage.setItem(STORE, JSON.stringify(state)); }
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c =>
+    ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+}
+function badge(p) { return `<span class="badge ${esc(p)}">${esc(p)}</span>`; }
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body)});
+  const json = await res.json().catch(() => ({error: "The server sent a bad reply."}));
+  if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+  return json;
+}
+
+function explain(a) {
+  const counts = Object.entries(a.features).map(([c, n]) => `${SHORT[c]} ${n}`).join(" | ");
+  const cat = a.category === "Other" ? "Category: <b>Other</b> (no keywords matched)"
+    : `Category: <b>${esc(a.category)}</b> (keywords found: ${esc(a.keywords.join(", "))})`;
+  const u = a.urgent_words, m = a.minor_words;
+  return `<ol class="why">
+    <li>Cleaned text: "${esc(a.clean_text)}"</li>
+    <li>Keyword counts (features): ${esc(counts)}</li>
+    <li>${cat}</li>
+    <li>Priority score: base ${a.base_points} + 2 × ${u.length} urgent${u.length ? " (" + esc(u.join(", ")) + ")" : ""}
+      − 1 × ${m.length} minor${m.length ? " (" + esc(m.join(", ")) + ")" : ""} = <b>${a.score}</b></li>
+    <li>Priority: <b>${esc(a.priority)}</b> → respond ${esc(a.response_time.toLowerCase())}</li>
+  </ol>`;
+}
+
+function table(el, headers, rows, rowClass) {
+  el.innerHTML = `<thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((r, i) => `<tr class="${rowClass ? esc(rowClass(i)) : ""}">${
+      r.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+
+function matrixTable(el, m, short) {
+  const name = n => short ? (SHORT[n] || n) : n;
+  table(el, ["", ...m.columns.map(name)], m.data.map((r, i) => [name(m.index[i]), ...r]));
+}
+
+// ------------------------------------------------------------ rendering
+function renderResult() {
+  if (!state.last) {
+    $("result").innerHTML = `<div class="notice">Type a complaint and click <b>Sort Ticket</b>.</div>`;
+    return;
+  }
+  const {ticket_id, answer: a} = state.last;
+  const q = data ? data.queue.find(t => t.ticket_id === ticket_id) : null;
+  const pos = q ? `${q.position} of ${data.queue.length}` : "-";
+  const rows = [["Ticket number", esc(ticket_id)], ["Category", esc(a.category)],
+    ["Send to", esc(a.department)], ["Priority", badge(a.priority)],
+    ["Respond", esc(a.response_time)], ["Queue position", pos]];
+  $("result").innerHTML = `<table class="facts">${rows.map(([k, v]) =>
+    `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table>
+    <h3>Why the system decided this</h3>${explain(a)}`;
+}
+
+function shownQueue() {
+  const d = $("dept").value;
+  return d === "All departments" ? data.queue : data.queue.filter(t => t.department === d);
+}
+
+function renderQueue() {
+  const shown = shownQueue();
+  const c = p => shown.filter(t => t.priority === p).length;
+  $("metrics").innerHTML = [["Open tickets", shown.length], ["High", c("High")],
+    ["Medium", c("Medium")], ["Low", c("Low")], ["Resolved", data.resolved_count]]
+    .map(([k, v]) => `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  table($("queue-table"), ["#", "Ticket", "Date", "Location", "Complaint", "Category", "Department", "Priority"],
+    shown.map(t => [t.position, t.ticket_id, t.date_submitted, t.location, t.complaint,
+                    t.category, t.department, t.priority]),
+    i => shown[i].priority);
+
+  const pick = $("pick"), current = pick.value;
+  pick.innerHTML = `<option value="">Choose a ticket</option>` +
+    shown.map(t => `<option ${t.ticket_id === current ? "selected" : ""}>${esc(t.ticket_id)}</option>`).join("");
+  if (!shown.some(t => t.ticket_id === current)) $("pick-detail").innerHTML = "";
+
+  $("resolve-list").innerHTML = shown.length ? shown.map(t =>
+    `<label><input type="checkbox" value="${esc(t.ticket_id)}"> ${esc(t.ticket_id)} – ${esc(t.complaint.slice(0, 60))}</label>`).join("")
+    : `<span class="caption">No open tickets.</span>`;
+  $("resolve-btn").disabled = true;
+}
+
+function renderPerf() {
+  $("accuracy").textContent = data.accuracy.toFixed(1) + "%";
+  $("accuracy-text").textContent = `Accuracy: ${data.correct} of ${data.total} sample tickets were put in ` +
+    `the correct category. Only the sample tickets are used, because they have a known correct answer ` +
+    `(the label). New complaints typed into the app have no label.`;
+  matrixTable($("confusion"), data.confusion, true);
+  matrixTable($("summary"), data.summary, false);
+  table($("mistakes"), ["Ticket", "Complaint", "Correct category", "System said"],
+    data.mistakes.map(m => [m.ticket_id, m.complaint, m.true_category, m.category]));
+  const f = data.features;
+  table($("features"), ["Ticket", ...f.columns.map(c => SHORT[c] || c)],
+    f.data.map((r, i) => [f.index[i], ...r]));
+}
+
+function renderAll() {
+  const dept = $("dept"), d = dept.value;
+  dept.innerHTML = ["All departments", ...data.departments]
+    .map(x => `<option ${x === d ? "selected" : ""}>${esc(x)}</option>`).join("");
+  $("locations").innerHTML = data.locations.map(l => `<option value="${esc(l)}">`).join("");
+  renderResult(); renderQueue(); renderPerf();
+  $("footer").textContent = `Sorting engine: NumPy ${data.versions.numpy} and Pandas ` +
+    `${data.versions.pandas}  |  Server: Flask on Vercel`;
+}
+
+async function refresh() {
+  try {
+    data = await api("/api/state", {new_tickets: state.new_tickets, resolved: state.resolved});
+    renderAll();
+  } catch (e) {
+    $("footer").innerHTML = `<div class="notice warn">Could not load the tickets: ${esc(e.message)}</div>`;
+  }
+}
+
+// ------------------------------------------------------------ events
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("section[role=tabpanel]").forEach(s =>
+    s.classList.toggle("active", s.id === "tab-" + b.dataset.tab));
+}));
+
+$("example-btn").addEventListener("click", () => {
+  if (!examples.length) return;
+  $("complaint").value = examples[exampleN++ % examples.length];
+});
+$("clear-btn").addEventListener("click", () => {
+  $("complaint").value = ""; $("form-msg").innerHTML = "";
+  state.last = null; save(); renderResult();
+});
+$("sort-btn").addEventListener("click", async () => {
+  const btn = $("sort-btn"); btn.disabled = true; $("form-msg").innerHTML = "";
+  try {
+    const r = await api("/api/sort", {complaint: $("complaint").value,
+      student_id: $("student").value, location: $("location").value,
+      new_tickets: state.new_tickets, resolved: state.resolved});
+    if (r.duplicate) {
+      $("form-msg").innerHTML = `<div class="notice">This student already submitted this complaint as
+        ${esc(r.duplicate)}. Duplicates are not added to the queue again.</div>`;
+    } else {
+      state.new_tickets.push(r.ticket);
+      state.last = {ticket_id: r.ticket.ticket_id, answer: r.answer};
+      save(); await refresh();
+    }
+  } catch (e) {
+    $("form-msg").innerHTML = `<div class="notice warn">${esc(e.message)}</div>`;
+  } finally { btn.disabled = false; }
+});
+
+$("dept").addEventListener("change", renderQueue);
+$("resolve-list").addEventListener("change", () => {
+  $("resolve-btn").disabled = !$("resolve-list").querySelector("input:checked");
+});
+$("resolve-btn").addEventListener("click", async () => {
+  const ids = [...$("resolve-list").querySelectorAll("input:checked")].map(i => i.value);
+  state.resolved = [...new Set([...state.resolved, ...ids])];
+  save(); await refresh();
+});
+$("reset-btn").addEventListener("click", async () => {
+  state.new_tickets = []; state.resolved = []; state.last = null;
+  $("complaint").value = ""; $("form-msg").innerHTML = "";
+  save(); await refresh();
+});
+$("pick").addEventListener("change", async () => {
+  const id = $("pick").value, out = $("pick-detail");
+  if (!id) { out.innerHTML = ""; return; }
+  const t = data.queue.find(x => x.ticket_id === id);
+  try {
+    const a = await api("/api/explain", {complaint: t.complaint});
+    out.innerHTML = `<blockquote>${esc(t.complaint)}</blockquote>
+      <p>Department: <b>${esc(a.department)}</b></p>${explain(a)}`;
+  } catch (e) { out.innerHTML = `<div class="notice warn">${esc(e.message)}</div>`; }
+});
+$("export-btn").addEventListener("click", () => {
+  const cols = ["position", "ticket_id", "date_submitted", "student_id", "location", "complaint",
+                "category", "department", "priority", "response_time"];
+  const cell = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const csv = [["queue_position", ...cols.slice(1)].join(","),
+    ...data.queue.map(t => cols.map(c => cell(t[c])).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
+  a.download = "sorted_tickets.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+api("/api/examples").then(e => { examples = e; }).catch(() => {});
+renderResult();
+refresh();
+</script>
+</body>
+</html>
