@@ -25,6 +25,7 @@ sys.path.insert(0, ROOT)
 import ticket_sorter as ts  # noqa: E402
 
 app = Flask(__name__)
+app.json.sort_keys = False  # keep category order in the explanations
 
 MAX_NEW_TICKETS = 200
 MAX_TEXT = 1000
