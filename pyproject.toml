@@ -1,0 +1,15 @@
+[project]
+name = "campus-helpdesk-ticket-sorter"
+version = "1.0.0"
+description = "Sorts campus helpdesk complaints by category and priority (NumPy + Pandas)"
+requires-python = ">=3.12"
+# Dependencies of the Vercel web version (server.py). The Streamlit and
+# desktop versions use requirements.txt instead.
+dependencies = [
+    "numpy",
+    "pandas",
+    "flask>=3.0",
+]
+
+[tool.vercel]
+entrypoint = "server:app"

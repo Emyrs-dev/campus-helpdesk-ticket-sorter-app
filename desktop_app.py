@@ -1,7 +1,7 @@
 """
 Campus Helpdesk Ticket Sorter - desktop application.
 
-Start it by double-clicking Run_Ticket_Sorter.bat, or run:  python app.py
+Start it by double-clicking Run_Ticket_Sorter.bat, or run:  python desktop_app.py
 
 The window is built with tkinter, which comes with Python.
 All sorting is done by ticket_sorter.py, which uses only NumPy and Pandas.

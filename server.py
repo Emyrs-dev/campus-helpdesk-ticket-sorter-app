@@ -9,8 +9,8 @@ The server keeps no data between requests (serverless). Complaints a visitor
 types and the tickets they mark as resolved are kept in their browser and sent
 with every request, so every visitor starts from the same 33 sample tickets.
 
-Run locally:  python -m pip install -r api/requirements.txt
-              python api/index.py        -> http://127.0.0.1:5000
+Run locally:  python -m pip install numpy pandas flask
+              python server.py        -> http://127.0.0.1:5000
 """
 import os
 import sys
@@ -19,8 +19,7 @@ import numpy as np
 import pandas as pd
 from flask import Flask, jsonify, request, send_from_directory
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
 import ticket_sorter as ts  # noqa: E402

@@ -32,12 +32,13 @@ WEB VERSION (STREAMLIT) - FOR HOSTING ONLINE
 WEB VERSION (VERCEL) - FLASK
 ---------------------------
   Streamlit cannot run on Vercel, so there is a second web version made
-  for Vercel: a small Flask server (api/index.py) that uses the same
+  for Vercel: a small Flask server (server.py) that uses the same
   ticket_sorter.py engine, and one web page (public/index.html).
-  Run locally:   python -m pip install -r api/requirements.txt
-                 python api/index.py      -> open http://127.0.0.1:5000
+  Vercel reads its libraries from pyproject.toml.
+  Run locally:   python -m pip install numpy pandas flask
+                 python server.py         -> open http://127.0.0.1:5000
   Host online:   import the GitHub repository at https://vercel.com/new
-                 (vercel.json is already set up) and click Deploy.
+                 (Flask is detected automatically) and click Deploy.
   Complaints you type and "resolved" marks are saved in your browser.
 
 
@@ -52,7 +53,7 @@ HOW TO START THE DESKTOP APP (Windows)
 
 Other ways to run it (in a terminal, inside this folder):
   python -m pip install -r requirements.txt   (one time only)
-  python app.py                  -> opens the app window
+  python desktop_app.py          -> opens the app window
   python ticket_sorter.py        -> quick demo in the terminal, no window
   python test_ticket_sorter.py   -> automatic tests of the sorting engine
   python test_app.py             -> automatic test of the app window
@@ -84,7 +85,7 @@ FILES
   Run_Ticket_Sorter.bat     double-click to start the app
   streamlit_app.py          the web version (Streamlit) for hosting online
   .streamlit/config.toml    colours for the web version
-  app.py                    the app window (tkinter, comes with Python)
+  desktop_app.py            the app window (tkinter, comes with Python)
   ticket_sorter.py          the sorting engine (NumPy + Pandas only)
   test_ticket_sorter.py     automatic tests of the sorting engine
   test_app.py               automatic test of the app window

@@ -21,7 +21,7 @@ if errorlevel 1 goto installfailed
 
 :start
 echo Starting the Campus Helpdesk Ticket Sorter...
-%PY% app.py
+%PY% desktop_app.py
 if errorlevel 1 pause
 exit /b 0
 

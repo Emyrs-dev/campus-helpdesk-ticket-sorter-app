@@ -13,7 +13,7 @@ from tkinter import filedialog, messagebox
 
 import pandas as pd
 
-import app as app_module
+import desktop_app as app_module
 
 passed = 0
 failed = 0

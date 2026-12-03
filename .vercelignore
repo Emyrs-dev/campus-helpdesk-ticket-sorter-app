@@ -1,8 +1,9 @@
 # Not needed by the Vercel web version
-app.py
+desktop_app.py
 streamlit_app.py
 test_app.py
 test_ticket_sorter.py
+requirements.txt
 Run_Ticket_Sorter.bat
 notebook/
 report/
